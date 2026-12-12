@@ -1,94 +1,152 @@
-# APKForge for ChatGPT
+# ChatGPT APK Forge
 
-**An AI-first, preflighted Android APK build-tools kit for Debian 13 (Trixie) on `amd64` (x86-64).**
+**A Debian 13 toolkit for Android resource compilation and APK signing.**
 
-APKForge is designed to help ChatGPT and developers understand the available tools, check host compatibility, install the bundled Debian packages, and diagnose an Android project before attempting a build.
+ChatGPT APK Forge packages a focused set of Debian build tools and helper scripts for source-based Android application builds. It provides Android Asset Packaging Tool (AAPT/AAPT2) and APK signing and verification (`apksigner`), together with the Debian runtime libraries required by those tools.
 
-> **Important scope:** APKForge is a focused build-tools layer, not a complete Android SDK and not a guarantee that every Android project can be built. It supplies AAPT/AAPT2 and APK signing tools plus their bundled Android-library packages. The installer also requests Java development tools, `zip`, and `unzip` from the configured Debian APT sources. A project may additionally need `android.jar`, D8/R8, `zipalign`, Gradle, Android Gradle Plugin, Kotlin, AIDL, NDK, or project-specific libraries.
+The repository is designed to be straightforward to inspect and operate manually or through a compatible development agent. Package metadata, dependencies, checksums, installation steps, and operating limits are documented in the repository. This is an independent project and is not affiliated with or endorsed by OpenAI, Google, or the Debian project.
 
-## Start here
+> **Scope:** This is a focused build-tools bundle, not a complete Android SDK. It does not guarantee that an arbitrary Android project can be built without additional tools or project dependencies.
 
-- **For ChatGPT/AI agents:** read [`START_HERE_FOR_AI.md`](START_HERE_FOR_AI.md) first, then [`AGENTS.md`](AGENTS.md).
-- **For humans:** follow the steps below and review [`SECURITY.md`](SECURITY.md) before installation.
-- **For exact package facts:** see [`package-manifest.csv`](package-manifest.csv), [`package-manifest.json`](package-manifest.json), and [`PACKAGE_DEPENDENCIES.md`](PACKAGE_DEPENDENCIES.md).
+## Supported environment
 
-## What is included
-
-| Component | Purpose |
+| Item | Supported configuration |
 |---|---|
-| 12 files in `packages/core/` | Debian packages for AAPT/AAPT2, APK signing, and their declared Android-library dependency chain |
-| `scripts/check-repository.sh` | Validates package count, SHA-256 hashes, and each `.deb` file's actual control metadata against the manifest |
-| `scripts/preflight.sh` | Performs the repository checks and confirms Debian 13 `amd64` compatibility without installing anything |
-| `scripts/install-core.sh` | Prompts before using APT to install the local packages and Java/ZIP build utilities |
-| `scripts/verify-tools.sh` | Checks the installed core commands and reports common optional Android tools |
-| `scripts/diagnose-project.sh` | Read-only scan of a supplied project folder for build files, SDK clues, and available tools |
-| `START_HERE_FOR_AI.md`, `AGENTS.md` | Fast, explicit operating instructions for AI coding agents |
-| `CHATGPT_USAGE_PROMPT.md` | Copy/paste prompt for a future ChatGPT build session |
+| Operating system | Debian GNU/Linux 13 (Trixie) |
+| Architecture | `amd64` (x86-64) |
+| Package manager | APT / `dpkg` |
+| Privileges | Administrator access for installation |
+| Network | Access to the configured, trusted Debian APT repositories |
 
-## Supported host
+The bundled `.deb` files are not intended for Android/Termux, Ubuntu, Debian 12, Alpine, ARM64, Windows, or macOS. Do not force-install them on an unsupported system.
 
-- Debian GNU/Linux 13 (Trixie)
-- `amd64` / x86-64
-- `dpkg` and APT
-- APT network access to trusted configured repositories for system dependencies
-- Administrator access for installation
+## Included components
 
-These `.deb` files are Linux packages. **Do not install them on Android itself, Termux, Alpine, Ubuntu, Debian 12, ARM64, Windows, or macOS.** Do not force installation on an unsupported host.
+| Component | Purpose | Source in this repository |
+|---|---|---|
+| `aapt`, `aapt2` | Android resource compilation and packaging | `aapt` Debian package |
+| `apksigner` | APK signing and signature verification | `apksigner` Debian package |
+| Android shared libraries | Runtime dependencies for AAPT and related tools | `android-lib*` Debian packages |
+| Java Development Kit | Java runtime, compiler, and key tools | Requested from configured APT repositories |
+| `zip`, `unzip` | ZIP archive operations used by build scripts | Requested from configured APT repositories |
 
-## Recommended workflow
+The repository contains 12 Debian packages. The package inventory records the package name, version, architecture, role, declared dependencies, and available command names. See [`package-manifest.csv`](package-manifest.csv), [`package-manifest.json`](package-manifest.json), and [`docs/PACKAGE_DEPENDENCIES.md`](docs/PACKAGE_DEPENDENCIES.md).
 
-Run commands from the repository root:
+The exact capabilities and exclusions are summarized in [`docs/BUILD_SCOPE.md`](docs/BUILD_SCOPE.md).
+
+## Installation
+
+Clone or download the repository, then run the checks from its root directory.
 
 ```bash
-# 1. Inspect package integrity and host compatibility. No installation occurs.
+# Validate package files, checksums, and package metadata.
+bash scripts/check-repository.sh
+
+# Confirm that the host is Debian 13 amd64.
+# This command does not install or modify packages.
 bash scripts/preflight.sh
 
-# 2. Install only after reviewing the plan and approving the prompt.
+# Review the installation plan, then confirm when prompted.
 bash scripts/install-core.sh
 
-# 3. Verify installed commands.
+# Verify the baseline tools after installation.
 bash scripts/verify-tools.sh
-
-# 4. Inspect an Android source project (read-only).
-bash scripts/diagnose-project.sh /path/to/your/project
 ```
 
-The installer asks for confirmation. To run it non-interactively after explicitly authorizing installation, use:
+The installer requests the 12 bundled `.deb` files and the following packages from the host's configured APT repositories:
+
+- `default-jdk`
+- `zip`
+- `unzip`
+
+APT resolves the packages' declared dependencies. The installer runs `apt-get update` and requires administrator privileges. Review [`SECURITY.md`](SECURITY.md) before approving system changes.
+
+For an automated environment, `--yes` skips the installer's confirmation prompt. Use it only after the installation has been reviewed and explicitly authorized:
 
 ```bash
 bash scripts/install-core.sh --yes
 ```
 
-The installer elevates with `sudo` when needed. It runs `apt-get update`, installs the 12 local `.deb` files, and asks APT to resolve dependencies from the host's configured repositories. It also requests `default-jdk`, `zip`, and `unzip`; these are not bundled in this repository.
+## Utility scripts
 
-## Package selection
+| Script | Function |
+|---|---|
+| `scripts/check-repository.sh` | Validates the bundled package set, checksums, package metadata, and maintainer-script presence. |
+| `scripts/check-manifests.py` | Cross-checks the CSV and JSON inventories against the actual Debian package metadata. |
+| `scripts/preflight.sh` | Confirms the supported Debian release and architecture without making system changes. |
+| `scripts/install-core.sh` | Installs the bundled packages and requests the documented APT dependencies. |
+| `scripts/verify-tools.sh` | Checks the baseline build commands and reports common optional tools. |
+| `scripts/diagnose-project.sh` | Performs a read-only inventory of an Android project. |
 
-The repository retains 12 packages from the supplied package collection. `7zip` is deliberately retained because the bundled `android-libbacktrace` package declares it as a dependency. Two original packages were excluded from the standard set:
+`check-repository.sh` runs the Python manifest cross-check when Python 3 is available. The GitHub Actions workflow installs Python 3 and runs the full validation sequence.
 
-- `android-libandroidfw-dev`: development headers; not needed for the ordinary AAPT/AAPT2 runtime toolchain.
-- `split-select`: split-APK selection utility; not required for the standard single-APK workflow described here.
+## Inspect an Android project
 
-See the manifest and dependency report for package versions and declared dependencies extracted from the actual `.deb` files.
+The project diagnostic script inventories common build files, Android SDK references, and available build commands. It does not execute project code or modify project files.
 
-## Integrity and security
+```bash
+bash scripts/diagnose-project.sh /path/to/android-project
+```
+
+Review the project's own build script and documentation before running it. Depending on the project, additional components may be required, including:
+
+- Android platform `android.jar`
+- D8 or R8
+- `zipalign`
+- Gradle and Android Gradle Plugin
+- Kotlin compiler
+- AIDL
+- Android NDK or other native toolchains
+- Project-specific libraries and resources
+
+These components are not bundled here. Install only the requirements identified by the actual project build configuration.
+
+The bundled AAPT package version is `1:14~beta1-3`. Projects with strict Android resource-tool version requirements should confirm compatibility with this packaged revision before using it in a release build.
+
+## Repository layout
+
+```text
+chatgpt-apk-forge/
+├── .github/workflows/       # Automated repository validation
+├── docs/                    # Package and workflow documentation
+├── licenses/                # Copyright and license notices extracted from packages
+├── packages/core/           # 12 Debian packages
+├── scripts/                 # Validation, preflight, install, and diagnostic scripts
+├── AGENTS.md                # Operating rules for compatible coding agents
+├── CONTRIBUTING.md          # Contribution and package-update requirements
+├── GITHUB_ABOUT.md          # Repository description and recommended topics
+├── PROVENANCE.md            # Package origin and authenticity records
+├── BUILD_GUIDE.md           # Human-oriented workflow
+├── SECURITY.md              # Security, provenance, and installation considerations
+├── THIRD_PARTY_NOTICES.md   # Third-party package acknowledgements
+├── CHANGELOG.md             # Maintained change history
+├── SHA256SUMS               # Package integrity checksums
+├── package-manifest.csv     # Tabular package inventory
+└── package-manifest.json    # Machine-readable package inventory
+```
+
+## Integrity checks
+
+Run the repository validation script at any time:
 
 ```bash
 bash scripts/check-repository.sh
-sha256sum -c SHA256SUMS
 ```
 
-The checksums detect accidental corruption relative to the checksum file in this Git checkout. They do **not** independently prove Debian publisher authenticity if an attacker changes both a package and its checksum. For stronger provenance, verify package hashes against Debian's signed repository metadata or obtain the same package versions directly through trusted Debian APT. Read [`SECURITY.md`](SECURITY.md) before installing.
+It verifies the expected package set, checks SHA-256 values, compares package names/versions/architectures with the manifest, and checks for executable Debian maintainer scripts in the bundled packages. When Python 3 is available, it also cross-validates the JSON and CSV manifests against each package's control metadata.
 
-The installer changes the host system and requires administrator privileges. Never commit personal APK signing keystores, passwords, tokens, or private keys to this repository.
+**A checksum is an integrity check, not proof of publisher authenticity.** A checksum file stored beside the packages cannot establish that the packages originated from Debian if both the package and checksum file are replaced. For stronger provenance assurance, verify package hashes against Debian's signed repository metadata or obtain the same versions directly from trusted Debian APT. See [`SECURITY.md`](SECURITY.md) and [`PROVENANCE.md`](PROVENANCE.md).
 
-## Important limitations
+## Automation and development-agent support
 
-- No project is built automatically just by installing APKForge. A project must be inspected and its own build command run.
-- The bundle does not contain a full Android SDK, Android platform `android.jar`, Gradle, Android Gradle Plugin, Kotlin, NDK, D8/R8, `zipalign`, or emulator.
-- The exact extra requirements depend on the project's build script and source tree. `diagnose-project.sh` is a quick inventory, not a replacement for reading the build files.
-- ChatGPT needs a session/tool environment that can access the repository files and run Linux shell commands. A paid plan alone does not guarantee that capability, network access, or administrator permission.
-- No toolchain can promise a flawless build on every host or for every project. The scripts are designed to detect common incompatibilities early and report specific blockers instead of guessing.
+`AGENTS.md` defines the required inspection, compatibility, authorization, and reporting process for compatible coding agents. `BUILD_GUIDE.md` provides the same operational sequence for maintainers and developers.
 
-## GitHub upload
+These files provide repository instructions only. They do not grant a tool or service access to the repository, a shell, network connectivity, or administrator privileges.
 
-Upload the **contents** of this folder to the root of a GitHub repository, keeping the directory structure unchanged. Do not upload private signing material or unrelated application projects into this tools repository.
+## Package updates and contributions
+
+Before replacing a package, verify its origin using signed repository metadata, then inspect its Debian control metadata, file contents, maintainer scripts, and copyright notice. Update both manifests and the dependency report, regenerate `SHA256SUMS`, and run the repository checks. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`MAINTAINER_CHECKLIST.md`](MAINTAINER_CHECKLIST.md), and [`PROVENANCE.md`](PROVENANCE.md).
+
+## Licensing
+
+The bundled `.deb` files are third-party software and retain their respective copyright and licensing terms. Package notices are included under [`licenses/`](licenses/) and summarized in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). No single project license is intended to override the terms of the bundled packages.
