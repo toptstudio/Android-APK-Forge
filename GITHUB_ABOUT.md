@@ -1,8 +1,8 @@
 # GitHub Repository Metadata
 
-**Repository name:** `chatgpt-apk-forge`
+**Repository name:** `Android-APK-Forge`
 
-**Display name:** ChatGPT APK Forge
+**Display name:** Android APK Forge
 
 **Suggested description:**
 
@@ -14,4 +14,4 @@
 
 **Suggested website:** Leave blank unless a project documentation site is published.
 
-**Suggested visibility:** Public, after the maintainer has reviewed package redistribution terms and provenance records.
+**Suggested visibility:** Public only after reviewing package redistribution terms, package provenance, and the applicable third-party licenses.

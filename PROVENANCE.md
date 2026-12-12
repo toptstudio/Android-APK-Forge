@@ -2,13 +2,13 @@
 
 ## Current inventory
 
-The package inventory is based on the Debian control metadata embedded in the 12 `.deb` files included in this repository. The manifests record the package name, version, architecture, dependency declarations, and the `Source`, `Maintainer`, and `Homepage` fields where those fields are present.
+The package inventory is based on the Debian control metadata embedded in the 12 `.deb` files included in this repository. The manifests record each package's name, version, architecture, declared dependencies, and available `Source`, `Maintainer`, and `Homepage` fields.
 
 ## Verification status
 
 The repository includes SHA-256 checksums for the bundled package files and validation scripts that compare package metadata with the manifests. These checks confirm consistency within the repository checkout.
 
-The original signed Debian repository index and release metadata used to obtain the current package files were not included with the supplied package archive. Consequently, the repository does not claim that its local checksums independently establish the original download source or publisher authenticity.
+The original signed Debian repository index and release metadata used to obtain the current package files were not included with the package archive supplied for this repository. Consequently, the repository does not claim that its local checksums independently establish the original download source or publisher authenticity.
 
 ## Recommended process for future package updates
 

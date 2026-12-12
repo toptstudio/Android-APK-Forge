@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "name": "ChatGPT APK Forge",
-  "repository_slug": "chatgpt-apk-forge",
-  "description": "Debian 13 package bundle and scripts for Android resource compilation, APK signing and verification, environment checks, and project diagnostics.",
+  "name": "Android APK Forge",
+  "repository_slug": "Android-APK-Forge",
+  "description": "Debian 13 package bundle and scripts for Android resource compilation, APK signing and verification, environment validation, and project diagnostics.",
   "supported_host": {
     "distribution": "Debian GNU/Linux",
     "release": "13 (Trixie)",

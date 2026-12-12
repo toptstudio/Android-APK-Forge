@@ -1,8 +1,8 @@
 # Build Environment Guide
 
-This guide describes the supported installation and project-inspection workflow for ChatGPT APK Forge.
+This guide describes the supported installation and project-inspection workflow for Android APK Forge.
 
-## 1. Check the repository
+## 1. Validate repository contents
 
 From the repository root, run:
 
@@ -10,11 +10,11 @@ From the repository root, run:
 bash scripts/check-repository.sh
 ```
 
-The check validates the bundled `.deb` files against `SHA256SUMS` and the package manifest. It also checks package control metadata and verifies that the bundled packages do not contain executable `preinst`, `postinst`, `prerm`, or `postrm` scripts.
+The check validates the bundled `.deb` files against `SHA256SUMS` and the package manifest. It also checks package control metadata and checks for executable `preinst`, `postinst`, `prerm`, or `postrm` maintainer scripts.
 
-Do not continue if the check fails. Record the complete error and investigate the changed or missing file.
+Do not continue if validation fails. Record the complete error and investigate the changed or missing file.
 
-## 2. Check the host
+## 2. Check host compatibility
 
 ```bash
 bash scripts/preflight.sh
@@ -31,11 +31,11 @@ Review `scripts/install-core.sh` and `SECURITY.md` before installation. The inst
 1. Re-runs repository and host checks.
 2. Displays the installation plan.
 3. Requests confirmation unless `--yes` was supplied.
-4. Runs `apt-get update`.
-5. Installs the 12 local packages and requests `default-jdk`, `zip`, and `unzip` from configured APT sources.
+4. Runs `apt-get update` against the host's configured APT sources.
+5. Installs the 12 local packages and requests `default-jdk`, `zip`, and `unzip` from those sources.
 6. Runs the tool verification script.
 
-Installation changes the host and requires administrator privileges. APT may install additional dependencies from the configured repositories.
+Installation changes the host and requires administrator privileges. APT may install additional dependencies from configured repositories. The installer does not add repository entries or signing keys.
 
 ## 4. Verify the toolchain
 
@@ -45,7 +45,7 @@ bash scripts/verify-tools.sh
 
 The baseline commands are `java`, `javac`, `keytool`, `zip`, `unzip`, `aapt`, `aapt2`, and `apksigner`. The script also reports common project-specific tools when present.
 
-## 5. Inspect the application project
+## 5. Inspect an application project
 
 ```bash
 bash scripts/diagnose-project.sh /path/to/project

@@ -6,6 +6,7 @@ out/
 *.aab
 *.class
 *.dex
+*.log
 
 # Android local configuration
 local.properties
@@ -19,6 +20,9 @@ local.properties
 .env.*
 !.env.example
 
-# Python validation helper
+# Python and editor artifacts
 __pycache__/
 *.py[cod]
+.DS_Store
+.idea/
+.vscode/
