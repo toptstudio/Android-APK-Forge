@@ -1,0 +1,3 @@
+# Package Copyright and License Notices
+
+The files in this directory were extracted from the corresponding Debian package payloads under `/usr/share/doc/<package>/copyright`. Each notice applies to the package and upstream components identified in that file. Review the applicable notice before redistribution or modification.
